@@ -1,0 +1,35 @@
+
+name: Build CECURITY HACK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git live-build cdebootstrap curl
+
+      - name: Get Kali build scripts
+        run: |
+          git clone https://gitlab.com/kalilinux/build-scripts/kali-live.git
+
+      - name: Build 64-bit XFCE ISO
+        run: |
+          cd kali-live
+          chmod +x build.sh
+          sudo ./build.sh --verbose --arch amd64 --variant xfce
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: CECURITY-HACK-1.0-amd64
+          path: kali-live/images/*.iso
+          if-no-files-found: error
+          
