@@ -10,26 +10,53 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
+
     steps:
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git live-build cdebootstrap curl
+      - name: Prepare output directory
+        run: mkdir -p artifacts
 
-      - name: Get Kali build scripts
+      - name: Build Kali-based CECURITY HACK
         run: |
-          git clone https://gitlab.com/kalilinux/build-scripts/kali-live.git
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE/artifacts:/artifacts" \
+            kalilinux/kali-rolling \
+            bash -lc '
+              set -e
 
-      - name: Build 64-bit XFCE ISO
-        run: |
-          cd kali-live
-          chmod +x build.sh
-          sudo ./build.sh --verbose --arch amd64 --variant xfce
+              apt-get update
 
-      - name: Upload ISO
+              apt-get install -y \
+                git \
+                ca-certificates \
+                live-build \
+                apt-utils \
+                qemu-user-binfmt \
+                xorriso
+
+              git clone \
+                https://gitlab.com/kalilinux/build-scripts/kali-live.git \
+                /opt/kali-live
+
+              cd /opt/kali-live
+
+              ./build.sh \
+                --verbose \
+                --arch amd64 \
+                --variant xfce \
+                --hostname cecurity-hack \
+                --output /artifacts
+
+              echo "CECURITY HACK BUILD COMPLETE!"
+              ls -lh /artifacts
+            '
+
+      - name: Upload CECURITY HACK ISO
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: CECURITY-HACK-1.0-amd64
-          path: kali-live/images/*.iso
+          name: CECURITY-HACK-1.0-AMD64
+          path: artifacts/*.iso
           if-no-files-found: error
+          retention-days: 7
           
