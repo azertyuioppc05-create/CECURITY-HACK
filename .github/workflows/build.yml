@@ -9,14 +9,15 @@ permissions:
 
 jobs:
   build:
+    name: Build AMD64 ISO
     runs-on: ubuntu-latest
     timeout-minutes: 360
 
     steps:
-      - name: Prepare output directory
+      - name: Create output folder
         run: mkdir -p artifacts
 
-      - name: Build Kali-based CECURITY HACK
+      - name: Build Kali-based OS
         run: |
           docker run --privileged --rm \
             -v "$GITHUB_WORKSPACE/artifacts:/artifacts" \
@@ -31,8 +32,7 @@ jobs:
                 ca-certificates \
                 live-build \
                 apt-utils \
-                qemu-user-binfmt \
-                xorriso
+                qemu-user-binfmt
 
               git clone \
                 https://gitlab.com/kalilinux/build-scripts/kali-live.git \
@@ -44,15 +44,12 @@ jobs:
                 --verbose \
                 --arch amd64 \
                 --variant xfce \
-                --hostname cecurity-hack \
                 --output /artifacts
 
-              echo "CECURITY HACK BUILD COMPLETE!"
               ls -lh /artifacts
             '
 
-      - name: Upload CECURITY HACK ISO
-        if: success()
+      - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
           name: CECURITY-HACK-1.0-AMD64
